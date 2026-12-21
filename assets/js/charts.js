@@ -60,8 +60,6 @@ export function radarSvg(axes) {
     .join("");
 
   const values = axes.map((a) => Math.max(0, Math.min(1, a.value ?? 0)));
-  const brandPoints = poly(values.map((v) => Math.max(v * R, v > 0 ? 3 : 0)));
-  void brandPoints;
   const brandPoly = poly(values.map((v) => R * v));
 
   const dots = axes

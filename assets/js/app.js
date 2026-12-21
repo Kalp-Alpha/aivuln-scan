@@ -2,7 +2,6 @@
 // 데이터: data/manifest.json, data/categories/{key}.json, data/regions/{slug}.json (GenRank API v2 응답을 scripts/fetch_genrank.py가 저장)
 
 import {
-  ATTRIBUTION,
   SOURCE_URL,
   REPO_URL,
   SEVERITIES,
@@ -10,7 +9,6 @@ import {
   SOURCE_TYPE_ORDER,
   HOW_SCORE_WORKS,
   surfaceKo,
-  surfaceTag,
   josa,
 } from "./labels.js";
 import {
@@ -79,6 +77,18 @@ function modelLabel(modelId, fallbackName) {
   return surfaceKo(modelId, fallbackName);
 }
 
+/** ISO 날짜(YYYY-MM-DD)에 일수를 더한다 (UTC 기준, 계산용) */
+function addDays(iso, days) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function nextWeekStart() {
+  const ws = state.manifest?.week_start;
+  return ws ? addDays(ws, 7) : null;
+}
+
 function shortModel(modelId) {
   return MODEL_SHORT[modelId] || modelId.split("/").pop();
 }
@@ -140,7 +150,7 @@ function renderHeaderMeta() {
   const chip = $("#week-chip");
   if (chip) chip.textContent = `측정 주 ${m.week_label}`;
   const cw = $("#console-week");
-  if (cw) cw.textContent = `측정 주 ${m.week_label} (${m.week_start} 시작) · 출처: GenRank.com`;
+  if (cw) cw.textContent = `측정 주 ${m.week_label} (${m.week_start} 시작) · 다음 측정 ${nextWeekStart()} · 출처: GenRank.com`;
   const fw = $("#footer-week");
   if (fw) fw.textContent = `측정 주 ${m.week_label} (${m.week_start})`;
   document.title = `AIVuln Scan — AI 노출 취약점 진단서 (${m.week_label})`;
@@ -151,6 +161,7 @@ function renderHeroStats() {
   const st = m.stats;
   const pills = [
     `<span class="pill">측정 주 <strong>${esc(m.week_label)}</strong> <span class="mono">(${esc(m.week_start)})</span></span>`,
+    `<span class="pill">매주 월요일 갱신 · 다음 측정 <strong class="mono">${esc(nextWeekStart())}</strong></span>`,
     `<span class="pill">진단 업종 <strong>${st.categories}개</strong> <span class="mono">/ 전체 ${fmtNum(st.categories_in_index)}</span></span>`,
     `<span class="pill">분석 브랜드 <strong>${fmtNum(st.matrix_rows)}개</strong> (업종별 상위 50)</span>`,
     `<span class="pill">AI <strong>6곳</strong> · 최근 4주 언급 · 방법론 v${esc(m.methodology_version)}</span>`,
@@ -617,8 +628,6 @@ function renderFindings(diag, profile, prescription) {
   return `<div class="finding-list">${diag.findings
     .map((f) => {
       const sev = SEVERITIES[f.severity];
-      const typeInfo = SOURCE_TYPES[f.status];
-      void typeInfo;
       return `<article class="finding" style="--sev:${sev.color}">
         <div class="finding__head">
           <span class="finding__code">${f.code}</span>
