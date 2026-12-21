@@ -18,6 +18,18 @@ export function surfaceKo(modelId, fallback) {
   return SURFACE_NAMES[modelId]?.ko || fallback || modelId;
 }
 
+/** 한국어 조사 선택: josa("네이버 AI 브리핑", "은/는") → "은", josa("스타벅스", "을/를") → "를" */
+export function josa(word, pair) {
+  const [withBatchim, withoutBatchim] = String(pair).split("/");
+  const s = String(word ?? "").trim();
+  if (!s) return withoutBatchim || withBatchim || "";
+  const code = s.charCodeAt(s.length - 1);
+  if (code >= 0xac00 && code <= 0xd7a3) {
+    return (code - 0xac00) % 28 === 0 ? withoutBatchim : withBatchim;
+  }
+  return withoutBatchim || withBatchim || ""; // 영문·숫자 등은 받침 없는 쪽으로
+}
+
 export function surfaceTag(modelId) {
   return SURFACE_NAMES[modelId]?.tag || "";
 }

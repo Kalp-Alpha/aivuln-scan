@@ -229,7 +229,7 @@ export function buildPrescription(diag, profile) {
       cur.priority += f.lost * t.share;
       cur.models.push({
         model_id: f.model_id,
-        name: f.name,
+        name: f.koName || f.name,
         share: t.share,
         responses: t.responses,
         answers: p.answers,

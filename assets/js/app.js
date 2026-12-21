@@ -11,6 +11,7 @@ import {
   HOW_SCORE_WORKS,
   surfaceKo,
   surfaceTag,
+  josa,
 } from "./labels.js";
 import {
   mentionRate,
@@ -269,7 +270,7 @@ function renderHighlights() {
       return `<button type="button" class="highlight" data-hl-cat="${esc(c.key)}" data-hl-brand="${esc(top1?.slug || "")}">
         <span class="highlight__kicker">AI 합의도 ${c.agreement.agree_with_top1}/6 · 1위가 ${c.agreement.distinct}갈래</span>
         <h3 class="highlight__title">${esc(c.name_ko)} — 6개 AI가 서로 다른 1위를 꼽았습니다</h3>
-        <p class="highlight__split">전체 1위 ‘${esc(top1?.name || "–")}’를 1위로 꼽은 AI는 6곳 중 ${c.agreement.agree_with_top1}곳. 채널마다 추천이 갈립니다.</p>
+        <p class="highlight__split">전체 1위 ‘${esc(top1?.name || "–")}’${josa(top1?.name, "을/를")} 1위로 꼽은 AI는 6곳 중 ${c.agreement.agree_with_top1}곳. 채널마다 추천이 갈립니다.</p>
         <span class="highlight__leaders">${chips}</span>
         <span class="note">▶ ‘${esc(top1?.name || "1위")}’ 바로 진단하기</span>
       </button>`;
@@ -598,7 +599,7 @@ function findingRxHtml(f, profile, prescription) {
     : "";
   const topTypes = p.types.slice(0, 2).map((t) => SOURCE_TYPES[t.type]?.label || t.type);
   return `<div class="finding__rx">
-    <b>${esc(f.koName)}</b>는 이번 주 이 카테고리 답변 ${p.answers}건 중에서 ${pills}를 인용했습니다.
+    <b>${esc(f.koName)}</b>${josa(f.koName, "은/는")} 이번 주 이 카테고리 답변 ${p.answers}건 중에서 ${pills}를 인용했습니다.
     처방: <b>${esc(topTypes.join(" · "))}</b> 유형의 콘텐츠를 보강하세요.
     ${domHtml}
   </div>`;
@@ -799,6 +800,7 @@ function trendCompareHtml(diag, rivalSlug) {
       color: s.color,
       width: s.role === "brand" ? 3.2 : 1.8,
       dash: s.role === "rival",
+      endLabel: s.role === "brand",
       points: s.points,
     })),
   });
@@ -951,7 +953,7 @@ function localEntityHtml(ent, leaf, surfaces) {
     })
     .join("");
   const top = leaf.entities[0];
-  const gap = top && top.id !== ent.id ? `지역 1위 ‘${esc(top.name)}’은 ${top.total.mentions}회 언급 — 격차 ${top.total.mentions - total.mentions}회.` : `이 지역 질문의 1위 브랜드입니다 (${total.mentions}회 언급).`;
+  const gap = top && top.id !== ent.id ? `지역 1위 ‘${esc(top.name)}’${josa(top.name, "은/는")} ${top.total.mentions}회 언급 — 격차 ${top.total.mentions - total.mentions}회.` : `이 지역 질문의 1위 브랜드입니다 (${total.mentions}회 언급).`;
   return `<div class="local-card">
     <h5>${esc(ent.name)}</h5>
     <p class="note" style="margin:0 0 4px">‘${esc(leaf.question.text)}’ 답변 ${total.trials}회 중 <b>${total.mentions}회</b> 언급 (${fmtPct(total.trials ? total.mentions / total.trials : 0)}) · 6개 AI 중 <b>${hits}곳</b></p>

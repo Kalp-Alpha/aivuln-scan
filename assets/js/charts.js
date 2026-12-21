@@ -154,7 +154,7 @@ export function trendSvg({ weeks, series }) {
       const last = [...s.points].reverse().find((p) => p.rank != null);
       const lastIdx = last ? s.points.lastIndexOf(last) : -1;
       const endLabel =
-        last && lastIdx >= 0
+        s.endLabel !== false && last && lastIdx >= 0
           ? `<text x="${(x(lastIdx) + (lastIdx === n - 1 ? 8 : 0)).toFixed(1)}" y="${(y(last.rank) - 8).toFixed(1)}" text-anchor="${lastIdx === n - 1 ? "end" : "middle"}" class="trend-endlabel" fill="${s.color}">${esc(s.name)} ${last.rank}위</text>`
           : "";
       return `<path d="${d.trim()}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dash ? 'stroke-dasharray="5 5"' : ""} stroke-linejoin="round" stroke-linecap="round" />${dots}${endLabel}`;
