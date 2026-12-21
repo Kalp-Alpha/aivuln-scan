@@ -32,6 +32,14 @@ const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
+// 화면 오류를 디버깅·안내용으로 보관한다 (사용자 데이터 아님).
+window.addEventListener("error", (e) => {
+  window.__aivulnLastError = (e.error && e.error.stack) || e.message || String(e);
+});
+window.addEventListener("unhandledrejection", (e) => {
+  window.__aivulnLastError = (e.reason && e.reason.stack) || String(e.reason);
+});
+
 const state = {
   manifest: null,
   catDoc: null,
@@ -501,7 +509,15 @@ async function runDiagnosis(catKey, brandSlug, opts = {}) {
   state.prescription = buildPrescription(diag, state.profile);
 
   if (opts.animate) await playScanAnimation(diag);
-  renderReport(diag);
+  try {
+    renderReport(diag);
+  } catch (err) {
+    console.error(err);
+    window.__aivulnLastError = (err && err.stack) || String(err);
+    showScanError(`진단서를 그리는 중 오류가 발생했습니다: ${err && err.message ? err.message : String(err)}`);
+    if (btn) btn.disabled = false;
+    return;
+  }
 
   if (opts.push !== false) {
     const hash = `#/scan/${encodeURIComponent(catKey)}/${encodeURIComponent(brandSlug)}`;
