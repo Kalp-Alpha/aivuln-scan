@@ -1,0 +1,84 @@
+name: Update GenRank data & deploy Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 매주 월요일 03:00 KST(일요일 18:00 UTC) — 일요일(KST) 측정이 끝난 뒤 새 주 데이터를 받는다.
+    # (GenRank 개발 트랙 키는 일요일 KST에 기본 한도로 내려가므로 월요일에 갱신한다.)
+    - cron: "0 18 * * 0"
+  workflow_dispatch:
+    inputs:
+      refresh_data:
+        description: "GenRank API에서 데이터를 새로 받아옵니다"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests (fetch helpers)
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Refresh data from GenRank API
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data)
+        env:
+          # API 키는 저장소 파일이 아니라 Actions secret으로만 주입한다.
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: python3 scripts/fetch_genrank.py
+
+      - name: Commit refreshed data
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "데이터 변경 없음"
+          else
+            git commit -m "chore(data): GenRank 측정 주 데이터 갱신 ($(date -u +%Y-%m-%d))"
+            git push
+          fi
+
+      - name: Validate static data (and no leaked API key)
+        run: python3 scripts/check_data.py
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          # 저장소에 Pages가 아직 꺼져 있으면 이 실행에서 켠다 (build type: GitHub Actions)
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
