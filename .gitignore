@@ -1,0 +1,19 @@
+# 운영체제 / 편집기
+.DS_Store
+Thumbs.db
+*.swp
+
+# 로컬 디버그 · 임시 파일
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.env.*
+*.log
+tmp/
+scratch/
+
+# 절대 올리면 안 되는 것 (API 키·비밀값)
+*.key
+secrets.json
