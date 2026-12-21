@@ -138,6 +138,7 @@ python3 -m unittest discover -s tests -v
 - `schedule` 매주 월요일 03:00 KST(일요일 18:00 UTC): `scripts/fetch_genrank.py`로 새 측정 주 데이터 수집 → `data/` 변경 커밋 → Pages 재배포
 - `workflow_dispatch`: 수동 실행(데이터 갱신 여부 선택)
 - API 키는 저장소에 없고 **Actions secret `GENRANK_API_KEY`** 로만 주입합니다. `scripts/check_data.py`가 `grk_…` 형태의 문자열이 저장소 어디에도 없는지 매번 검사합니다.
+- 자동 갱신을 실제로 켜려면 저장소 관리자가 **Settings → Secrets and variables → Actions → New repository secret** 에서 이름 `GENRANK_API_KEY`, 값으로 GenRank.com API 키를 한 번 등록하면 됩니다. secret이 아직 없으면 워크플로는 경고(`::warning::`)를 남기고 데이터 갱신만 건너뛰어 기존 데이터로 배포를 계속합니다.
 
 ---
 
