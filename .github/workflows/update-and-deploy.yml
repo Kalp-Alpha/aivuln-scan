@@ -38,15 +38,27 @@ jobs:
       - name: Unit tests (fetch helpers)
         run: python3 -m unittest discover -s tests -v
 
+      - name: Check GenRank API key
+        id: genrank_key
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: |
+          if [ -n "$GENRANK_API_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Actions secret GENRANK_API_KEY 가 설정되지 않아 이번에는 데이터 갱신을 건너뜁니다. 저장소 Settings → Secrets and variables → Actions 에 추가하면 다음 주 자동 갱신부터 적용됩니다."
+          fi
+
       - name: Refresh data from GenRank API
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data)
+        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data)) && steps.genrank_key.outputs.present == 'true'
         env:
           # API 키는 저장소 파일이 아니라 Actions secret으로만 주입한다.
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
         run: python3 scripts/fetch_genrank.py
 
       - name: Commit refreshed data
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data)
+        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data)) && steps.genrank_key.outputs.present == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
