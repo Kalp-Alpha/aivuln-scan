@@ -236,6 +236,9 @@ function renderBrandList() {
       })
       .join("") || `<div class="option-empty">검색 결과가 없습니다. 이 서비스는 각 업종 상위 50개 브랜드를 진단합니다.</div>`;
 
+  const active = list.querySelector(".option.is-active");
+  if (active) list.scrollTop = Math.max(0, active.offsetTop - list.clientHeight / 2 + active.offsetHeight / 2);
+
   const btn = $("#scan-btn");
   btn.disabled = !state.brandSlug;
   const hint = $("#scan-hint");
@@ -818,14 +821,17 @@ function trendCompareHtml(diag, rivalSlug) {
     .join("");
 
   const historyNote = trend.hasBrandHistory
-    ? `주간 순위 추이 — 최근 ${trend.weeks.length}개 측정 주(에디션). 방법론 버전: ${trend.weekMeta.map((w) => w.methodology_version).filter((v, i, a) => a.indexOf(v) === i).join(" → ")}.`
+    ? `주간 순위 추이 — 최근 ${trend.weeks.length}개 측정 주(에디션). 방법론 버전: ${trend.weekMeta.map((w) => w.methodology_version).filter((v, i, a) => v && a.indexOf(v) === i).join(" → ")}.`
     : `이 브랜드는 GenRank 주간 추이(상위권)에 아직 없어 차트에 표시되지 않습니다. 현재 ${diag.brand.rank}위.`;
 
+  const isBrandLeader = !!leaderRow && leaderRow.slug === diag.brand.slug;
   const cols = [
-    { row: brandRow, label: diag.brand.name, sub: "진단 대상" },
-    { row: leaderRow, label: leaderRow?.name || "1위", sub: "카테고리 1위" },
+    { row: brandRow, label: diag.brand.name, sub: isBrandLeader ? "진단 대상 · 카테고리 1위" : "진단 대상" },
   ];
-  if (rivalRow && rivalRow.slug !== leaderRow?.slug) cols.push({ row: rivalRow, label: rivalRow.name, sub: "경쟁 브랜드" });
+  if (leaderRow && !isBrandLeader) cols.push({ row: leaderRow, label: leaderRow.name, sub: "카테고리 1위" });
+  if (rivalRow && rivalRow.slug !== leaderRow?.slug && rivalRow.slug !== diag.brand.slug) {
+    cols.push({ row: rivalRow, label: rivalRow.name, sub: "경쟁 브랜드" });
+  }
 
   const header = cols.map((c) => `<th>${esc(c.label)}<br><span class="note">${esc(c.sub)}</span></th>`).join("");
   const totalRow = `<tr><th>총 언급 (4주)</th>${cols
@@ -1202,7 +1208,7 @@ function renderReport(diag) {
           <li>AI 순위는 품질·매출 순위가 아니라 <b>AI가 답변에서 브랜드를 언급한 횟수</b>입니다. (GenRank.com 측정 정의)</li>
           <li>진단 대상은 각 카테고리 상위 50개 브랜드(매트릭스 제공 범위)이며, 인용 출처 표본은 이번 주 이 카테고리 답변 수(폭 좁은 주간 표본)입니다.</li>
           <li>취약점 등급 · 처방 우선순위는 위 산출식대로 이 화면이 계산한 값이며 GenRank.com의 판단이 아닙니다. GenRank.com은 이 서비스나 특정 브랜드를 보증하지 않습니다.</li>
-          <li>주간 추이의 방법론 버전이 바뀐 주는 비교에 주의하세요. (이 카테고리: ${(doc.history.weeks || []).map((w) => w.methodology_version).filter((v, i, a) => a.indexOf(v) === i).join(" → ")})</li>
+          <li>주간 추이의 방법론 버전이 바뀐 주는 비교에 주의하세요. (이 카테고리: ${(doc.history.weeks || []).map((w) => w.methodology_version).filter((v, i, a) => v && a.indexOf(v) === i).join(" → ")})</li>
         </ul>
         <p class="note" style="margin:10px 0 0">더 자세한 산출식과 출처 유형 9가지는 <a href="#how" id="link-how">진단 기준</a>에 있습니다. <a href="#/scan" id="link-new">다른 브랜드 진단하기</a></p>
       </div>
