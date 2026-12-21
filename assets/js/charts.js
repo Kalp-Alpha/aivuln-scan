@@ -88,7 +88,7 @@ export function radarSvg(axes) {
     .join("");
 
   return `
-  <svg class="radar" viewBox="0 0 400 372" role="img" aria-label="AI 채널별 노출 달성도 레이더 차트">
+  <svg class="radar" viewBox="-34 -26 468 430" role="img" aria-label="AI 채널별 노출 달성도 레이더 차트" style="overflow:visible">
     ${rings}${spokes}
     <polygon points="${brandPoly}" class="radar-area" />
     ${dots}${labels}

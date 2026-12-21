@@ -35,11 +35,12 @@ export function fmtNum(n) {
 
 /** 상위 3개 브랜드 기준 벤치마크 (AI별 최대 언급률) */
 export function buildBenchmark(catDoc, surfaces) {
+  const list = Array.isArray(surfaces) ? surfaces : surfaces?.surfaces || [];
   const rows = catDoc.matrix.rows;
   const ranked = rows.filter((r) => r.rank != null).sort((a, b) => a.rank - b.rank);
   const top3 = ranked.slice(0, 3);
   const bench = {};
-  for (const s of surfaces) {
+  for (const s of list) {
     let best = 0;
     for (const r of top3) best = Math.max(best, mentionRate(r, s.model_id));
     if (best === 0) {

@@ -780,7 +780,7 @@ function trendCompareHtml(diag, rivalSlug) {
   const doc = state.catDoc;
   const rows = doc.matrix.rows;
   const surfaces = state.manifest.surfaces;
-  const bench = buildBenchmark(doc, state.manifest);
+  const bench = buildBenchmark(doc, surfaces);
   const brandRow = rows.find((r) => r.slug === diag.brand.slug);
   const leaderRow = [...rows].sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))[0];
   const rivalOptions = [...rows]
@@ -974,8 +974,7 @@ function renderRegionBlock(usable, catKey) {
   const rows = top
     .map(
       (e, i) => `<tr>
-        <td class="num">${i + 1}</td>
-        <td>${esc(e.name)}</td>
+        <td><span class="note mono">${i + 1}.</span> ${esc(e.name)}</td>
         ${e.by_model.map((c) => `<td class="rate" style="text-align:center">${c.mentions}</td>`).join("")}
         <td class="num">${e.total.mentions}회</td>
       </tr>`
